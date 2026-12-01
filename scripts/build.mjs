@@ -7,10 +7,12 @@ import {
   towns,
   faqs,
   profiles,
+  instagramFeedId,
   address,
   openingHours,
   geo,
 } from "../src/content.mjs";
+import { isFeedId } from "../src/assets/instagram.js";
 const preview = process.env.SITE_ENV !== "production";
 const base = (process.env.BASE_PATH || "").replace(/\/$/, "");
 const esc = (s) =>
@@ -232,15 +234,28 @@ const home = `<section class="wrap hero"><div><p class="eyebrow">● &nbsp; Serv
     "",
   )}</div></section><section class="area" id="service-area"><div class="wrap area-grid"><p class="eyebrow">Service area</p><h2>Right here<br>in the <em>Basin.</em></h2><div><p class="lead">Homes and businesses from Fruitland to Jensen.</p><p>Vernal, Roosevelt, Duchesne, and the towns in between. ${outsideArea}</p><a class="text-link" href="/service-area/">See towns we serve ↗</a></div></div></section>${band}`;
 const gallery = `<div class="gallery" id="gallery">${work.map((w) => `<figure><a href="/assets/work/${w.slug}-1280.webp" aria-label="View larger photo: ${esc(w.caption)}">${photo(w)}</a><figcaption>${esc(w.caption)}</figcaption></figure>`).join("")}</div>`;
-const instagram = profiles.find(
-  (profile) =>
-    profile &&
-    typeof profile.url === "string" &&
-    profile.url.includes("instagram.com/"),
-);
-const instagramFollow = instagram
-  ? `<p class="follow"><a class="text-link" href="${esc(instagram.url)}">Follow us on Instagram ↗</a></p>`
-  : "";
+function instagramProfileUrl() {
+  const profile = profiles.find(
+    (item) =>
+      item &&
+      typeof item.url === "string" &&
+      /^https:\/\/(www\.)?instagram\.com\//.test(item.url),
+  );
+  return profile ? profile.url : "https://www.instagram.com/highcountryjetting/";
+}
+function instagramSection() {
+  const id = typeof instagramFeedId === "string" ? instagramFeedId.trim() : "";
+  if (instagramFeedId != null && typeof instagramFeedId !== "string") {
+    throw new Error("instagramFeedId in src/content.mjs must be a string");
+  }
+  if (id && !isFeedId(id)) {
+    throw new Error(
+      "instagramFeedId in src/content.mjs must be empty or the id from a Behold JSON feed URL (https://feeds.behold.so/<id>)",
+    );
+  }
+  const profile = esc(instagramProfileUrl());
+  return `<section class="wrap section" id="instagram" aria-labelledby="instagram-title" data-feed-id="${esc(id)}"><div class="section-heading"><div><p class="eyebrow">Instagram</p><h2 id="instagram-title">From the crew.</h2></div><p>Job photos and short updates, when we have a minute to post.</p></div><div class="gallery instagram-grid" hidden></div><div class="instagram-fallback"><p>See the latest photos on Instagram.</p><a class="button" href="${profile}">Follow us on Instagram ↗</a></div></section>`;
+}
 
 const pages = [
   [
@@ -272,9 +287,9 @@ const pages = [
       "Photos from<br><em>real jobs.</em>",
       "Drain cleaning, hydro-jetting, inspections, and property work. These are the trucks, the tools, and the kind of jobs we take on.",
     ) +
-      `<section class="wrap section">${gallery}${instagramFollow}</section>` +
+      `<section class="wrap section">${gallery}</section>${instagramSection()}` +
       band,
-    '<script type="module" src="/assets/gallery.js"></script>',
+    '<script type="module" src="/assets/gallery.js"></script><script type="module" src="/assets/instagram.js"></script>',
   ],
   [
     "/contact/",

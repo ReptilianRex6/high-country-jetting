@@ -1,5 +1,14 @@
 import { readdir, readFile, access } from "node:fs/promises";
 import { resolve, sep } from "node:path";
+import {
+  coverImages,
+  dominantColor,
+  instagramPermalink,
+  isBeholdImage,
+  isFeedId,
+  postAlt,
+  postCaption,
+} from "../src/assets/instagram.js";
 const root = resolve("dist"),
   base = (process.env.BASE_PATH || "").replace(/\/$/, "");
 let count = 0;
@@ -176,6 +185,79 @@ for (const loc of [
 if (sitemap.includes("/admin/") || sitemap.includes("404.html"))
   throw Error("sitemap includes a non-public URL");
 await access(resolve(root, "assets/og.png"));
+const recent = seen.find((page) =>
+  page.path.endsWith(`${sep}recent-work${sep}index.html`),
+);
+if (!recent) throw Error("missing recent work page");
+const instagram = recent.html.match(
+  /<section\b[^>]*\bid="instagram"[^>]*>[\s\S]*?<\/section>/,
+);
+if (!instagram) throw Error("recent work is missing the Instagram section");
+if (/coming soon/i.test(instagram[0]))
+  throw Error("Instagram section still says coming soon");
+if (!instagram[0].includes("Follow us on Instagram"))
+  throw Error("Instagram fallback is missing the follow button");
+if (!instagram[0].includes('href="https://www.instagram.com/highcountryjetting/"'))
+  throw Error("Instagram follow button does not link to the profile");
+if (!instagram[0].includes('data-feed-id="'))
+  throw Error("Instagram section is missing data-feed-id");
+if (!recent.html.includes(`${base}/assets/instagram.js`))
+  throw Error("recent work is missing instagram.js");
+if (/w\.behold\.so|<behold-widget/i.test(recent.html))
+  throw Error("recent work should render the Behold JSON feed, not the widget script");
+const sample = {
+  permalink: "https://www.instagram.com/p/CEuzg1FhqDF/",
+  altText: "A jetting hose in a cleanout",
+  prunedCaption: "Ignore this caption",
+  mediaType: "IMAGE",
+  sizes: {
+    medium: {
+      mediaUrl: "https://behold.pictures/post/medium.webp",
+      width: 700,
+      height: 700,
+    },
+  },
+};
+if (!isBeholdImage(sample.sizes.medium.mediaUrl))
+  throw Error("Behold image host was rejected");
+if (!isBeholdImage("https://cdn.behold.pictures/post/medium.webp"))
+  throw Error("Behold image CDN host was rejected");
+for (const blocked of [
+  "https://scontent-lax3-2.cdninstagram.com/photo.jpg",
+  "https://behold.pictures.evil.example/photo.jpg",
+  "http://behold.pictures/photo.jpg",
+  "https://user:pass@behold.pictures/photo.jpg",
+])
+  if (isBeholdImage(blocked)) throw Error(`image host should be blocked: ${blocked}`);
+if (instagramPermalink(sample.permalink) !== sample.permalink)
+  throw Error("Instagram post link was rejected");
+if (instagramPermalink("https://evil.example/p/1"))
+  throw Error("non-Instagram permalink was accepted");
+if (postAlt(sample) !== "A jetting hose in a cleanout")
+  throw Error("alt text should prefer Instagram alt text");
+if (
+  postAlt({ caption: "Clearing a main line https://example.com #work" }) !==
+  "Clearing a main line"
+)
+  throw Error("alt text should fall back to the caption");
+if (!postAlt({}).startsWith("Photo from High Country Jetting"))
+  throw Error("missing caption needs a fallback alt");
+if (postCaption({ prunedCaption: "Short note" }) !== "Short note")
+  throw Error("caption was not kept");
+if (coverImages(sample)[0]?.mediaUrl !== sample.sizes.medium.mediaUrl)
+  throw Error("cover image was not taken from Behold sizes");
+if (
+  coverImages({
+    sizes: { medium: { mediaUrl: "https://cdninstagram.com/x.jpg", width: 10, height: 10 } },
+  }).length
+)
+  throw Error("Instagram CDN images should not be used");
+if (dominantColor({ dominant: "18, 56, 79" }) !== "rgb(18, 56, 79)")
+  throw Error("dominant color was not parsed");
+if (dominantColor({ dominant: "999, 0, 0" }))
+  throw Error("out-of-range color was accepted");
+if (!isFeedId("zFgp2Jbbk23Ovf1ZUOhq") || isFeedId("") || isFeedId("bad id"))
+  throw Error("feed id check failed");
 console.log(
   `Checked ${count} pages: local links, headings, JSON-LD, and required metadata pass.`,
 );

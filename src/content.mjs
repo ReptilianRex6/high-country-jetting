@@ -121,6 +121,11 @@ export const faqs = [
   },
 ];
 
+// Behold JSON feed id, the id in https://feeds.behold.so/<id>.
+// Leave this empty until the owner creates the feed. The id is public.
+// Paste it between the quotes. Do not put a Behold API token here.
+export const instagramFeedId = "";
+
 // Public profiles. The build copies these URLs into JSON-LD sameAs.
 export const profiles = [
   {
