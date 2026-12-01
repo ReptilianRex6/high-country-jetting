@@ -37,9 +37,22 @@ npm run dev
 
 Open http://127.0.0.1:4173. Rebuild after edits, then refresh. Stop with Ctrl+C.
 
-Builds default to preview mode with a review banner and noindex metadata. No deployment has been made. Business content needs client confirmation. The supplied logo and six selected client photos are integrated. Instagram feed and photo submissions remain pending account access. Originals stay in src/assets; the build excludes original JPEGs/PDFs and ships the optimized WebP photos and logo PNG.
+Builds default to preview mode with a review banner and noindex metadata. No deployment has been made. Business content needs client confirmation. The supplied logo and six selected client photos are integrated. Originals stay in src/assets; the build excludes original JPEGs/PDFs and ships the optimized WebP photos and logo PNG.
 
-Edit `src/content.mjs` for services and approved gallery entries. Templates are in `scripts/build.mjs`; styling and navigation are in `src/assets/`.
+Edit `src/content.mjs` for services, approved gallery entries, and `instagramFeedId`. Templates are in `scripts/build.mjs`; styling and navigation are in `src/assets/`.
+
+## Instagram feed
+
+Recent work renders a [Behold](https://behold.so) JSON feed with the site's own gallery markup. The feed id lives in `instagramFeedId` in `src/content.mjs`. It is public. Leave it as `""` until the feed exists; the page then shows a follow button instead of an empty widget. Do not commit a Behold API token.
+
+1. Sign in at [behold.so](https://behold.so) and connect `instagram.com/highcountryjetting` with a basic source (one account).
+2. Choose **Add feed**, then a user feed, then **JSON** (not Widget). Create the feed.
+3. Open the feed and copy the id from `https://feeds.behold.so/<id>`.
+4. Paste that id into `instagramFeedId` in `src/content.mjs`.
+5. In the Behold feed settings, set how many posts to show. Leave the domain whitelist blank, or add `www.highcountryjetting.com`, `highcountryjetting.com`, and the Firebase preview host. Behold always allows `localhost`. This preview listens on `127.0.0.1`, so a whitelist that omits it keeps the follow button locally.
+6. Run `npm run build` and `npm run check`, then deploy.
+
+Hosting does not send a Content-Security-Policy, and App Check applies only to Firebase (the photo gallery and `/admin/`), so the feed request is not blocked. A future CSP needs `connect-src https://feeds.behold.so` and `img-src https://behold.pictures https://*.behold.pictures`.
 
 Production build in PowerShell:
 

@@ -590,10 +590,6 @@ h1 .places {
     color: var(--muted)
 }
 
-.follow {
-    margin: 32px 0 0
-}
-
 .gallery {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
@@ -612,6 +608,33 @@ h1 .places {
 .gallery figcaption {
     padding-top: 12px;
     line-height: 1.6
+}
+
+/* Instagram uses the same grid, with square tiles so each post keeps its framing. */
+#instagram.section {
+    padding-top: 12px
+}
+
+.gallery.instagram-grid a img {
+    aspect-ratio: 1 / 1
+}
+
+.gallery.instagram-grid figcaption {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden
+}
+
+.instagram-grid[hidden],
+.instagram-fallback[hidden] {
+    display: none
+}
+
+.instagram-fallback p {
+    max-width: 36rem;
+    color: var(--muted);
+    margin-bottom: 18px
 }
 
 .contact-grid {
