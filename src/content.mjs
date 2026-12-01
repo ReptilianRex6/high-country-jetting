@@ -70,7 +70,7 @@ export const towns = [
     name: "Vernal",
     county: "Uintah",
     page: true,
-    lead: "Vernal homes and businesses call us for hydro-jetting, drain cleaning, and sewer camera inspections.",
+    lead: "In Vernal, we hydro-jet lines, clear drains, and run sewer camera inspections for homes and businesses.",
     blurb:
       "A sink that won’t drain, a backup in the main line, or a pipe you want on camera before a repair. Tell us what it’s doing.",
   },
@@ -83,7 +83,7 @@ export const towns = [
     name: "Roosevelt",
     county: "Duchesne",
     page: true,
-    lead: "In Roosevelt we clear slow drains, jet sewer lines, and run a camera when you need to see the pipe.",
+    lead: "In Roosevelt, we clear slow drains, jet sewer lines, and run a camera when you need to see the pipe.",
     blurb:
       "Grease, roots, or a clog that came back after a snake. We’ll look at the line and pick a cleaning method that fits.",
   },
