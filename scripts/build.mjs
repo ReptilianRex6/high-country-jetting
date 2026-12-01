@@ -34,7 +34,33 @@ const links = [
 const intro = (tag, title, text, places = "") =>
   `<section class="wrap intro"><p class="eyebrow">${tag}</p><h1>${title}${places ? `<span class="places">${places}</span>` : ""}</h1><p class="lead">${text}</p></section>`;
 const outsideArea = `Outside the area? Call anyway. We can often make arrangements.`;
-const band = `<section class="band"><div class="wrap band-inner"><div><p class="eyebrow">Let’s get it flowing</p><h2>Tell us what’s going on.</h2><p>Share your location and the problem you’re seeing.<br>We’ll talk through the next step.</p></div>${call}</div></section>`;
+function band({ eyebrow, title, text }) {
+  return `<section class="band"><div class="wrap band-inner"><div><p class="eyebrow">${eyebrow}</p><h2>${title}</h2><p>${text}</p></div>${call}</div></section>`;
+}
+function townBand(town) {
+  const copy = {
+    vernal: {
+      eyebrow: "In Vernal",
+      title: "A drain, a line, or a camera.",
+      text: "Call or text the address and which one you need.<br>We’ll talk through the next step.",
+    },
+    roosevelt: {
+      eyebrow: "In Roosevelt",
+      title: "A slow drain, or one that keeps coming back?",
+      text: "Call or text the address and what you’re seeing.<br>We’ll talk through what to do next.",
+    },
+    duchesne: {
+      eyebrow: "In Duchesne",
+      title: "Clear it, jet it, or find the line.",
+      text: "Call or text the address and what you need.<br>We’ll talk through the next step.",
+    },
+  }[town.slug] || {
+    eyebrow: esc(town.name),
+    title: `Need help in ${esc(town.name)}?`,
+    text: "Call or text the address and what’s happening.<br>We’ll talk through the next step.",
+  };
+  return band(copy);
+}
 const photo = (w, { hero = false } = {}) =>
   `<img src="/assets/work/${w.slug}-1280.webp" srcset="${base}/assets/work/${w.slug}-640.webp 640w, ${base}/assets/work/${w.slug}-1280.webp ${w.width}w" sizes="${hero ? "(max-width: 600px) 100vw, 50vw" : "(max-width: 600px) 100vw, (max-width: 900px) 50vw, 33vw"}" alt="${esc(w.alt)}" width="${w.width}" height="${w.height}" ${hero ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async">`;
 const art = `<figure class="hero-photo">${photo(work[0], { hero: true })}<figcaption>Local equipment. Real work.<span>High Country Jetting · Uintah Basin</span></figcaption></figure>`;
@@ -71,7 +97,7 @@ function profileLinksHtml(className) {
   const links = profiles
     .map((profile) => {
       const name = `${b.name} on ${profile.label}`;
-      return `<a href="${esc(profile.url)}" aria-label="${esc(name)}">${esc(profile.label)}</a>`;
+      return `<a href="${esc(profile.url)}" target="_blank" rel="noopener" aria-label="${esc(`${name} (opens in a new tab)`)}">${esc(profile.label)}</a>`;
     })
     .join("");
   // One landmark for the repeated footer links. In-page links keep their own names.
@@ -206,7 +232,7 @@ function townPage(town) {
       `Drain cleaning<br>in <em>${esc(town.name)}.</em>`,
       town.lead,
     ) +
-      `<section class="wrap section town-services"><div class="section-heading"><div><p class="eyebrow">Services</p><h2>How we can help.</h2></div><p>${esc(town.blurb)}</p></div><ul class="service-links">${serviceItems}</ul><p class="town-also">Also serving ${joinList(others.map(townName))}, and the rest of the <a href="/service-area/">Uintah Basin</a>.</p></section>${band}`,
+      `<section class="wrap section town-services"><div class="section-heading"><div><p class="eyebrow">Services</p><h2>How we can help.</h2></div><p>${esc(town.blurb)}</p></div><ul class="service-links">${serviceItems}</ul><p class="town-also">Also serving ${joinList(others.map(townName))}, and the rest of the <a href="/service-area/">Uintah Basin</a>.</p></section>${townBand(town)}`,
   ];
 }
 function serviceAreaPage() {
@@ -220,7 +246,11 @@ function serviceAreaPage() {
       "Drain cleaning, hydro-jetting, and sewer inspections from Fruitland to Jensen, across Uintah and Duchesne counties.",
       "Vernal · Roosevelt · Duchesne",
     ) +
-      `<section class="wrap section"><div class="section-heading"><div><p class="eyebrow">Where we work</p><h2>Towns we serve.</h2></div><p>Vernal, Roosevelt, and Duchesne have their own pages. The other towns we cover are on the list too.</p></div>${townListHtml()}<p class="town-also"><a class="text-link" href="/contact/">Contact us ↗</a></p></section>${faqHtml()}${band}`,
+      `<section class="wrap section"><div class="section-heading"><div><p class="eyebrow">Where we work</p><h2>Towns we serve.</h2></div><p>Vernal, Roosevelt, and Duchesne have their own pages. The other towns we cover are on the list too.</p></div>${townListHtml()}<p class="town-also"><a class="text-link" href="/contact/">Contact us ↗</a></p></section>${faqHtml()}${band({
+        eyebrow: "Fruitland to Jensen",
+        title: "Start with your town.",
+        text: "If you’re in the Basin, we can head your way.<br>Outside it, call anyway. We can often make arrangements.",
+      })}`,
   ];
 }
 
@@ -232,7 +262,11 @@ const home = `<section class="wrap hero"><div><p class="eyebrow">● &nbsp; Serv
   )
   .join(
     "",
-  )}</div></section><section class="area" id="service-area"><div class="wrap area-grid"><p class="eyebrow">Service area</p><h2>Right here<br>in the <em>Basin.</em></h2><div><p class="lead">Homes and businesses from Fruitland to Jensen.</p><p>Vernal, Roosevelt, Duchesne, and the towns in between. ${outsideArea}</p><a class="text-link" href="/service-area/">See towns we serve ↗</a></div></div></section>${band}`;
+  )}</div></section><section class="area" id="service-area"><div class="wrap area-grid"><p class="eyebrow">Service area</p><h2>Right here<br>in the <em>Basin.</em></h2><div><p class="lead">Homes and businesses from Fruitland to Jensen.</p><p>Vernal, Roosevelt, Duchesne, and the towns in between. ${outsideArea}</p><a class="text-link" href="/service-area/">See towns we serve ↗</a></div></div></section>${band({
+    eyebrow: "Let’s get it flowing",
+    title: "Tell us what’s going on.",
+    text: "Share your location and the problem you’re seeing.<br>We’ll talk through the next step.",
+  })}`;
 const gallery = `<div class="gallery" id="gallery">${work.map((w) => `<figure><a href="/assets/work/${w.slug}-1280.webp" aria-label="View larger photo: ${esc(w.caption)}">${photo(w)}</a><figcaption>${esc(w.caption)}</figcaption></figure>`).join("")}</div>`;
 function instagramProfileUrl() {
   const profile = profiles.find(
@@ -254,7 +288,7 @@ function instagramSection() {
     );
   }
   const profile = esc(instagramProfileUrl());
-  return `<section class="wrap section" id="instagram" aria-labelledby="instagram-title" data-feed-id="${esc(id)}"><div class="section-heading"><div><p class="eyebrow">Instagram</p><h2 id="instagram-title">From the crew.</h2></div><p>Job photos and short updates, when we have a minute to post.</p></div><div class="gallery instagram-grid" hidden></div><div class="instagram-fallback"><p>See the latest photos on Instagram.</p><a class="button" href="${profile}">Follow us on Instagram ↗</a></div></section>`;
+  return `<section class="wrap section" id="instagram" aria-labelledby="instagram-title" data-feed-id="${esc(id)}"><div class="section-heading"><div><p class="eyebrow">Instagram</p><h2 id="instagram-title">From the crew.</h2></div><p>Job photos and short updates, when we have a minute to post.</p></div><div class="gallery instagram-grid" hidden></div><div class="instagram-fallback"><p>See the latest photos on Instagram.</p><a class="button" href="${profile}" target="_blank" rel="noopener" aria-label="Follow us on Instagram (opens in a new tab)">Follow us on Instagram ↗</a></div></section>`;
 }
 
 const pages = [
@@ -274,7 +308,11 @@ const pages = [
       "Clogged drains, stubborn buildup, and lines you want to see before anyone digs. Here’s the drain, sewer, and property work we do.",
     ) +
       `<section class="wrap service-list" aria-labelledby="drain-sewer"><div class="category-heading service-heading"><h2 id="drain-sewer">Drain &amp; sewer</h2><a class="text-link" href="#property-services">Jump to property services ↓</a></div>${services.map((s) => `<article class="service-row" id="${s[0]}"><div><h3>${s[1]}</h3><p>${s[2]}</p></div><div><p>${s[3]}</p></div></article>`).join("")}<div class="section-contact"><a class="text-link" href="/contact/">Ask about drain &amp; sewer services ↗</a></div></section><section class="property-services" aria-labelledby="property-services"><div class="wrap category-heading"><h2 id="property-services">Around your property</h2><p class="property-tagline">Care beyond the sewer line.</p></div><div class="wrap other-grid">${other.map((s) => `<article><h3>${s[0]}</h3><p>${s[1]}</p></article>`).join("")}</div><div class="wrap section-contact"><a class="text-link" href="/contact/">Ask about property services ↗</a></div></section>` +
-      band,
+      band({
+        eyebrow: "Not sure which one",
+        title: "Describe the problem.",
+        text: "Drain, sewer, or something around the property.<br>Call and we’ll point you to the right work.",
+      }),
   ],
   serviceAreaPage(),
   ...pageTowns.map(townPage),
@@ -288,7 +326,11 @@ const pages = [
       "Drain cleaning, hydro-jetting, inspections, and property work. These are the trucks, the tools, and the kind of jobs we take on.",
     ) +
       `<section class="wrap section">${gallery}</section>${instagramSection()}` +
-      band,
+      band({
+        eyebrow: "From real jobs",
+        title: "Want this kind of help?",
+        text: "Call with your town and what’s happening.<br>We’ll talk through the next step.",
+      }),
     '<script type="module" src="/assets/gallery.js"></script><script type="module" src="/assets/instagram.js"></script>',
   ],
   [
