@@ -1,5 +1,6 @@
 import { readdir, readFile, access } from "node:fs/promises";
 import { resolve, sep } from "node:path";
+import { towns } from "../src/content.mjs";
 import {
   coverImages,
   dominantColor,
@@ -9,6 +10,7 @@ import {
   postAlt,
   postCaption,
 } from "../src/assets/instagram.js";
+const retiredTowns = ["vernal", "roosevelt", "duchesne"];
 const root = resolve("dist"),
   base = (process.env.BASE_PATH || "").replace(/\/$/, "");
 let count = 0;
@@ -79,15 +81,9 @@ async function scan(dir) {
           const cities = data.areaServed
             .filter((area) => area["@type"] === "City")
             .map((area) => area.name);
-          for (const town of [
-            "Vernal",
-            "Roosevelt",
-            "Duchesne",
-            "Fruitland",
-            "Jensen",
-          ])
-            if (!cities.includes(town))
-              throw Error(`${path}: areaServed missing ${town}`);
+          for (const town of towns)
+            if (!cities.includes(town.name))
+              throw Error(`${path}: areaServed missing ${town.name}`);
           if (
             !Array.isArray(data.hasOfferCatalog.itemListElement) ||
             data.hasOfferCatalog.itemListElement.length < 8
@@ -121,10 +117,9 @@ async function scan(dir) {
         throw Error(`${path}: missing FAQPage schema`);
       if (
         path.includes(`${sep}service-area${sep}`) &&
-        !path.endsWith(`${sep}service-area${sep}index.html`) &&
-        sawFaq
+        !path.endsWith(`${sep}service-area${sep}index.html`)
       )
-        throw Error(`${path}: town page should not repeat FAQPage`);
+        throw Error(`${path}: unexpected page under service-area`);
       if (
         !redirect &&
         (!html.includes('property="og:image"') ||
@@ -174,16 +169,63 @@ const homeTitle = home.html.match(/<title>([^<]*)<\/title>/)[1];
 for (const town of ["Vernal", "Roosevelt", "Duchesne"])
   if (!homeTitle.includes(town)) throw Error(`home title missing ${town}`);
 const sitemap = await readFile(resolve(root, "sitemap.xml"), "utf8");
-for (const loc of [
-  "https://www.highcountryjetting.com/service-area/",
-  "https://www.highcountryjetting.com/service-area/vernal/",
-  "https://www.highcountryjetting.com/service-area/roosevelt/",
-  "https://www.highcountryjetting.com/service-area/duchesne/",
-])
-  if (!sitemap.includes(`<loc>${loc}</loc>`))
-    throw Error(`sitemap missing ${loc}`);
+const serviceAreaLoc = "https://www.highcountryjetting.com/service-area/";
+if (!sitemap.includes(`<loc>${serviceAreaLoc}</loc>`))
+  throw Error(`sitemap missing ${serviceAreaLoc}`);
+for (const slug of towns.map((town) => town.slug))
+  if (sitemap.includes(`/service-area/${slug}`))
+    throw Error(`sitemap still lists /service-area/${slug}`);
 if (sitemap.includes("/admin/") || sitemap.includes("404.html"))
   throw Error("sitemap includes a non-public URL");
+const area = seen.find((page) =>
+  page.path.endsWith(`${sep}service-area${sep}index.html`),
+);
+if (!area) throw Error("missing service area page");
+if (!area.html.includes('role="img"') || !area.html.includes('id="map-title"'))
+  throw Error("service area map is missing an accessible name");
+if (area.html.includes("Ashley Valley") || area.html.includes("have their own pages"))
+  throw Error("service area still has per-town description copy");
+for (const town of towns) {
+  if (!area.html.includes(`<li id="${town.slug}">${town.name}</li>`))
+    throw Error(`service area missing list anchor for ${town.name}`);
+  if (!area.html.includes(`>${town.name}</text>`))
+    throw Error(`service area map is missing ${town.name}`);
+}
+for (const { path, html } of seen)
+  for (const slug of retiredTowns)
+    if (html.includes(`/service-area/${slug}`))
+      throw Error(`${path}: still links to /service-area/${slug}`);
+function expandBraces(pattern) {
+  const match = /\{([^{}]*)\}/.exec(pattern);
+  if (!match) return [pattern];
+  const prefix = pattern.slice(0, match.index);
+  const suffix = pattern.slice(match.index + match[0].length);
+  return match[1]
+    .split(",")
+    .flatMap((alternative) => expandBraces(prefix + alternative + suffix));
+}
+const firebase = JSON.parse(
+  await readFile(new URL("../firebase.json", import.meta.url), "utf8"),
+);
+const redirectTargets = new Set(
+  (firebase.hosting?.redirects || [])
+    .filter(
+      (rule) => rule.type === 301 && rule.destination === "/service-area/",
+    )
+    .flatMap((rule) => (rule.source ? expandBraces(rule.source) : [])),
+);
+for (const slug of retiredTowns)
+  for (const path of [
+    `/service-area/${slug}`,
+    `/service-area/${slug}/`,
+    `/service-area/${slug}.html`,
+    `/service-area/${slug}/index.html`,
+  ])
+    if (!redirectTargets.has(path))
+      throw Error(`firebase.json does not 301 ${path} to /service-area/`);
+for (const path of ["/", "/service-area", "/service-area/", "/services/"])
+  if (redirectTargets.has(path))
+    throw Error(`firebase.json should not redirect ${path}`);
 await access(resolve(root, "assets/og.png"));
 const recent = seen.find((page) =>
   page.path.endsWith(`${sep}recent-work${sep}index.html`),

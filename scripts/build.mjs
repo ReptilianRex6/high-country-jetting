@@ -37,30 +37,6 @@ const outsideArea = `Outside the area? Call anyway. We can often make arrangemen
 function band({ eyebrow, title, text }) {
   return `<section class="band"><div class="wrap band-inner"><div><p class="eyebrow">${eyebrow}</p><h2>${title}</h2><p>${text}</p></div>${call}</div></section>`;
 }
-function townBand(town) {
-  const copy = {
-    vernal: {
-      eyebrow: "In Vernal",
-      title: "A drain, a line, or a camera.",
-      text: "Call or text the address and which one you need.<br>We’ll talk through the next step.",
-    },
-    roosevelt: {
-      eyebrow: "In Roosevelt",
-      title: "A slow drain, or one that keeps coming back?",
-      text: "Call or text the address and what you’re seeing.<br>We’ll talk through what to do next.",
-    },
-    duchesne: {
-      eyebrow: "In Duchesne",
-      title: "Clear it, jet it, or find the line.",
-      text: "Call or text the address and what you need.<br>We’ll talk through the next step.",
-    },
-  }[town.slug] || {
-    eyebrow: esc(town.name),
-    title: `Need help in ${esc(town.name)}?`,
-    text: "Call or text the address and what’s happening.<br>We’ll talk through the next step.",
-  };
-  return band(copy);
-}
 const photo = (w, { hero = false } = {}) =>
   `<img src="/assets/work/${w.slug}-1280.webp" srcset="${base}/assets/work/${w.slug}-640.webp 640w, ${base}/assets/work/${w.slug}-1280.webp ${w.width}w" sizes="${hero ? "(max-width: 600px) 100vw, 50vw" : "(max-width: 600px) 100vw, (max-width: 900px) 50vw, 33vw"}" alt="${esc(w.alt)}" width="${w.width}" height="${w.height}" ${hero ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async">`;
 const art = `<figure class="hero-photo">${photo(work[0], { hero: true })}<figcaption>Local equipment. Real work.<span>High Country Jetting · Uintah Basin</span></figcaption></figure>`;
@@ -71,27 +47,132 @@ const ogImage = {
   alt: "High Country Jetting logo, with a mountain mark above the business name",
   type: "image/png",
 };
-const pageTowns = towns.filter((t) => t.page);
-
-function joinList(parts) {
-  if (parts.length <= 1) return parts.join("");
-  if (parts.length === 2) return `${parts[0]} and ${parts[1]}`;
-  return `${parts.slice(0, -1).join(", ")}, and ${parts.at(-1)}`;
+// Label placement in map units, tuned so close towns (Roosevelt/Ballard,
+// Vernal/Naples) don't sit on each other. dx/dy are from the dot.
+const mapLabels = {
+  fruitland: { dx: 0, dy: -22, anchor: "middle" },
+  tabiona: { dx: 0, dy: -22, anchor: "middle" },
+  duchesne: { dx: 0, dy: 28, anchor: "middle" },
+  altamont: { dx: 0, dy: -22, anchor: "middle" },
+  myton: { dx: 0, dy: 28, anchor: "middle" },
+  roosevelt: { dx: -14, dy: 5, anchor: "end" },
+  ballard: { dx: 0, dy: -26, anchor: "middle" },
+  "fort-duchesne": { dx: 14, dy: 26, anchor: "start" },
+  vernal: { dx: -14, dy: 5, anchor: "end" },
+  naples: { dx: 14, dy: 6, anchor: "start" },
+  jensen: { dx: 0, dy: 28, anchor: "middle" },
+};
+function projectTowns() {
+  for (const town of towns) {
+    if (
+      !Number.isFinite(town.lat) ||
+      !Number.isFinite(town.lon) ||
+      town.lat < 39 ||
+      town.lat > 42 ||
+      town.lon < -112 ||
+      town.lon > -108
+    ) {
+      throw new Error(`town ${town.slug} needs a Uintah Basin lat and lon`);
+    }
+  }
+  const cos = Math.cos((40.3 * Math.PI) / 180);
+  const raw = towns.map((town) => ({
+    town,
+    x: town.lon * cos,
+    y: town.lat,
+  }));
+  const minX = Math.min(...raw.map((p) => p.x));
+  const maxX = Math.max(...raw.map((p) => p.x));
+  const minY = Math.min(...raw.map((p) => p.y));
+  const maxY = Math.max(...raw.map((p) => p.y));
+  // North-south is stretched so the Basin reads on a page. East-west stays true.
+  const stretch = 2.15;
+  const plotW = 700;
+  const plotH = (plotW / ((maxX - minX) / (maxY - minY))) * stretch;
+  const padL = 108;
+  const padT = 64;
+  const padR = 96;
+  const padB = 56;
+  const placed = raw.map((p) => ({
+    town: p.town,
+    x: padL + ((p.x - minX) / (maxX - minX)) * plotW,
+    y: padT + ((maxY - p.y) / (maxY - minY)) * plotH,
+  }));
+  return {
+    width: padL + plotW + padR,
+    height: padT + plotH + padB,
+    placed,
+  };
 }
-function townName(town) {
-  return town.page
-    ? `<a href="/service-area/${town.slug}/">${esc(town.name)}</a>`
-    : esc(town.name);
+function convexHull(points) {
+  const sorted = [...points].sort((a, b) => a.x - b.x || a.y - b.y);
+  const cross = (o, a, b) =>
+    (a.x - o.x) * (b.y - o.y) - (a.y - o.y) * (b.x - o.x);
+  const build = (list) => {
+    const hull = [];
+    for (const point of list) {
+      while (
+        hull.length >= 2 &&
+        cross(hull.at(-2), hull.at(-1), point) <= 0
+      ) {
+        hull.pop();
+      }
+      hull.push(point);
+    }
+    return hull;
+  };
+  const lower = build(sorted);
+  const upper = build(sorted.slice().reverse());
+  lower.pop();
+  upper.pop();
+  return lower.concat(upper);
 }
-function townListHtml() {
-  return `<ul class="town-list">${["Uintah", "Duchesne"]
-    .map((county) => {
-      const names = joinList(
-        towns.filter((t) => t.county === county).map(townName),
-      );
-      return `<li><strong>${county} County, Utah.</strong> ${names}.</li>`;
+function coveragePath(points) {
+  const cx = points.reduce((sum, p) => sum + p.x, 0) / points.length;
+  const cy = points.reduce((sum, p) => sum + p.y, 0) / points.length;
+  const expanded = convexHull(points).map((point) => {
+    const dx = point.x - cx;
+    const dy = point.y - cy;
+    const len = Math.hypot(dx, dy) || 1;
+    return { x: point.x + (dx / len) * 34, y: point.y + (dy / len) * 30 };
+  });
+  const n = (value) => value.toFixed(1);
+  return `${expanded
+    .map((point, index) => `${index === 0 ? "M" : "L"} ${n(point.x)} ${n(point.y)}`)
+    .join(" ")} Z`;
+}
+function coverageMapHtml() {
+  const { width, height, placed } = projectTowns();
+  const n = (value) => value.toFixed(1);
+  const names = placed.map((p) => p.town.name);
+  const listed =
+    names.length < 2
+      ? names.join("")
+      : `${names.slice(0, -1).join(", ")}, and ${names.at(-1)}`;
+  const markers = placed
+    .map(({ town, x, y }) => {
+      const label = mapLabels[town.slug] || { dx: 0, dy: -22, anchor: "middle" };
+      const lx = x + label.dx;
+      const ly = y + label.dy;
+      const leader =
+        Math.hypot(label.dx, label.dy) > 16
+          ? `<line class="map-leader" x1="${n(x)}" y1="${n(y)}" x2="${n(lx)}" y2="${n(ly - (label.dy < 0 ? 4 : 10))}"/>`
+          : "";
+      return `<g class="map-town"><circle class="map-dot-ring" cx="${n(x)}" cy="${n(y)}" r="11"/><circle class="map-dot" cx="${n(x)}" cy="${n(y)}" r="5.5"/>${leader}<text class="map-label" x="${n(lx)}" y="${n(ly)}" text-anchor="${label.anchor}" font-size="16">${esc(town.name)}</text></g>`;
     })
-    .join("")}</ul>`;
+    .join("");
+  return `<figure class="coverage-map"><div class="map-scroll" tabindex="0"><svg viewBox="0 0 ${n(width)} ${n(height)}" role="img" aria-labelledby="map-title map-desc"><title id="map-title">Uintah Basin service area</title><desc id="map-desc">Schematic map from Fruitland in the west to Jensen in the east, marking ${esc(listed)}.</desc><rect class="map-frame" width="${n(width)}" height="${n(height)}" rx="18"/><path class="map-area" d="${coveragePath(placed)}"/><g class="map-compass" transform="translate(36 40)"><line x1="0" y1="18" x2="0" y2="0"/><polyline points="-4.5,6 0,0 4.5,6"/><text x="8" y="14" font-size="14">N</text></g>${markers}</svg></div><p class="map-scroll-hint">Swipe the map to move across the basin.</p><figcaption>Each town is at its published location, from Fruitland in the west to Jensen in the east. The shading covers those towns.</figcaption></figure>`;
+}
+function townIndexHtml() {
+  return `<div class="town-index">${["Uintah", "Duchesne"]
+    .map((county) => {
+      const items = towns
+        .filter((town) => town.county === county)
+        .map((town) => `<li id="${esc(town.slug)}">${esc(town.name)}</li>`)
+        .join("");
+      return `<div><p class="eyebrow">${county} County</p><ul class="town-names">${items}</ul></div>`;
+    })
+    .join("")}</div>`;
 }
 function profileLinksHtml(className) {
   const links = profiles
@@ -214,27 +295,6 @@ function jsonLdScripts(path) {
     )
     .join("");
 }
-function townPage(town) {
-  if (!town.lead || !town.blurb) throw new Error(`town ${town.slug} needs lead and blurb`);
-  const others = pageTowns.filter((t) => t.slug !== town.slug);
-  const serviceItems = services
-    .map(
-      (s) =>
-        `<li><a href="/services/#${s[0]}">${esc(s[1])}</a>. ${esc(s[2])}</li>`,
-    )
-    .join("");
-  return [
-    `/service-area/${town.slug}/`,
-    `Drain Cleaning in ${town.name}, Utah`,
-    `Drain cleaning, hydro-jetting, and sewer camera inspections in ${town.name}, Utah. High Country Jetting serves ${town.county} County and the rest of the Uintah Basin.`,
-    intro(
-      `${esc(town.name)}, Utah`,
-      `Drain cleaning<br>in <em>${esc(town.name)}.</em>`,
-      town.lead,
-    ) +
-      `<section class="wrap section town-services"><div class="section-heading"><div><p class="eyebrow">Services</p><h2>How we can help.</h2></div><p>${esc(town.blurb)}</p></div><ul class="service-links">${serviceItems}</ul><p class="town-also">Also serving ${joinList(others.map(townName))}, and the rest of the <a href="/service-area/">Uintah Basin</a>.</p></section>${townBand(town)}`,
-  ];
-}
 function serviceAreaPage() {
   return [
     "/service-area/",
@@ -246,7 +306,7 @@ function serviceAreaPage() {
       "Drain cleaning, hydro-jetting, and sewer inspections from Fruitland to Jensen, across Uintah and Duchesne counties.",
       "Vernal · Roosevelt · Duchesne",
     ) +
-      `<section class="wrap section"><div class="section-heading"><div><p class="eyebrow">Where we work</p><h2>Towns we serve.</h2></div><p>Vernal, Roosevelt, and Duchesne have their own pages. The other towns we cover are on the list too.</p></div>${townListHtml()}<p class="town-also"><a class="text-link" href="/contact/">Contact us ↗</a></p></section>${faqHtml()}${band({
+      `<section class="wrap section" aria-labelledby="towns-title"><div class="section-heading"><div><p class="eyebrow">Where we work</p><h2 id="towns-title">Towns we serve.</h2></div><p>If your town isn’t on the map, call and we’ll see what we can do.</p></div>${coverageMapHtml()}${townIndexHtml()}<p class="town-also"><a class="text-link" href="/contact/">Contact us ↗</a></p></section>${faqHtml()}${band({
         eyebrow: "Fruitland to Jensen",
         title: "Start with your town.",
         text: "If you’re in the Basin, we can head your way.<br>Outside it, call anyway. We can often make arrangements.",
@@ -315,7 +375,6 @@ const pages = [
       }),
   ],
   serviceAreaPage(),
-  ...pageTowns.map(townPage),
   [
     "/recent-work/",
     "Recent Work in Vernal, Roosevelt & Duchesne",

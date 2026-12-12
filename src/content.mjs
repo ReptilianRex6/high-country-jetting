@@ -63,43 +63,22 @@ export const work = [
 
 // Confirmed communities in Uintah and Duchesne counties.
 // The service area runs from Fruitland to Jensen.
-// Only Vernal, Roosevelt, and Duchesne get their own pages.
+// lat/lon are published town coordinates, used only to place the schematic map.
+// Each town is a list item at /service-area/#<slug>.
+// Vernal, Roosevelt, and Duchesne used to be separate pages; firebase.json
+// 301s those URLs to /service-area/.
 export const towns = [
-  {
-    slug: "vernal",
-    name: "Vernal",
-    county: "Uintah",
-    page: true,
-    lead: "In Vernal, we hydro-jet lines, clear drains, and run sewer camera inspections for homes and businesses.",
-    blurb:
-      "A sink that won’t drain, a backup in the main line, or a pipe you want on camera before a repair. Tell us what it’s doing.",
-  },
-  { slug: "naples", name: "Naples", county: "Uintah" },
-  { slug: "ballard", name: "Ballard", county: "Uintah" },
-  { slug: "fort-duchesne", name: "Fort Duchesne", county: "Uintah" },
-  { slug: "jensen", name: "Jensen", county: "Uintah" },
-  {
-    slug: "roosevelt",
-    name: "Roosevelt",
-    county: "Duchesne",
-    page: true,
-    lead: "In Roosevelt, we clear slow drains, jet sewer lines, and run a camera when you need to see the pipe.",
-    blurb:
-      "Grease, roots, or a clog that came back after a snake. We’ll look at the line and pick a cleaning method that fits.",
-  },
-  {
-    slug: "duchesne",
-    name: "Duchesne",
-    county: "Duchesne",
-    page: true,
-    lead: "Duchesne homeowners and businesses can get a clog cleared, a line jetted, or a camera look before any repair.",
-    blurb:
-      "Older pipes, a slow drain, or a sewer you want located before anyone digs. Share the address and what’s going on.",
-  },
-  { slug: "myton", name: "Myton", county: "Duchesne" },
-  { slug: "altamont", name: "Altamont", county: "Duchesne" },
-  { slug: "tabiona", name: "Tabiona", county: "Duchesne" },
-  { slug: "fruitland", name: "Fruitland", county: "Duchesne" },
+  { slug: "vernal", name: "Vernal", county: "Uintah", lat: 40.45083, lon: -109.52278 },
+  { slug: "naples", name: "Naples", county: "Uintah", lat: 40.42917, lon: -109.49694 },
+  { slug: "ballard", name: "Ballard", county: "Uintah", lat: 40.295, lon: -109.95833 },
+  { slug: "fort-duchesne", name: "Fort Duchesne", county: "Uintah", lat: 40.29333, lon: -109.86333 },
+  { slug: "jensen", name: "Jensen", county: "Uintah", lat: 40.36722, lon: -109.35722 },
+  { slug: "roosevelt", name: "Roosevelt", county: "Duchesne", lat: 40.29083, lon: -109.99694 },
+  { slug: "duchesne", name: "Duchesne", county: "Duchesne", lat: 40.16329, lon: -110.40293 },
+  { slug: "myton", name: "Myton", county: "Duchesne", lat: 40.19639, lon: -110.06417 },
+  { slug: "altamont", name: "Altamont", county: "Duchesne", lat: 40.35889, lon: -110.28806 },
+  { slug: "tabiona", name: "Tabiona", county: "Duchesne", lat: 40.35417, lon: -110.70944 },
+  { slug: "fruitland", name: "Fruitland", county: "Duchesne", lat: 40.21278, lon: -110.83972 },
 ];
 
 export const faqs = [
