@@ -37,30 +37,6 @@ const outsideArea = `Outside the area? Call anyway. We can often make arrangemen
 function band({ eyebrow, title, text }) {
   return `<section class="band"><div class="wrap band-inner"><div><p class="eyebrow">${eyebrow}</p><h2>${title}</h2><p>${text}</p></div>${call}</div></section>`;
 }
-function townBand(town) {
-  const copy = {
-    vernal: {
-      eyebrow: "In Vernal",
-      title: "A drain, a line, or a camera.",
-      text: "Call or text the address and which one you need.<br>We’ll talk through the next step.",
-    },
-    roosevelt: {
-      eyebrow: "In Roosevelt",
-      title: "A slow drain, or one that keeps coming back?",
-      text: "Call or text the address and what you’re seeing.<br>We’ll talk through what to do next.",
-    },
-    duchesne: {
-      eyebrow: "In Duchesne",
-      title: "Clear it, jet it, or find the line.",
-      text: "Call or text the address and what you need.<br>We’ll talk through the next step.",
-    },
-  }[town.slug] || {
-    eyebrow: esc(town.name),
-    title: `Need help in ${esc(town.name)}?`,
-    text: "Call or text the address and what’s happening.<br>We’ll talk through the next step.",
-  };
-  return band(copy);
-}
 const photo = (w, { hero = false } = {}) =>
   `<img src="/assets/work/${w.slug}-1280.webp" srcset="${base}/assets/work/${w.slug}-640.webp 640w, ${base}/assets/work/${w.slug}-1280.webp ${w.width}w" sizes="${hero ? "(max-width: 600px) 100vw, 50vw" : "(max-width: 600px) 100vw, (max-width: 900px) 50vw, 33vw"}" alt="${esc(w.alt)}" width="${w.width}" height="${w.height}" ${hero ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async">`;
 const art = `<figure class="hero-photo">${photo(work[0], { hero: true })}<figcaption>Local equipment. Real work.<span>High Country Jetting · Uintah Basin</span></figcaption></figure>`;
@@ -71,27 +47,25 @@ const ogImage = {
   alt: "High Country Jetting logo, with a mountain mark above the business name",
   type: "image/png",
 };
-const pageTowns = towns.filter((t) => t.page);
-
-function joinList(parts) {
-  if (parts.length <= 1) return parts.join("");
-  if (parts.length === 2) return `${parts[0]} and ${parts[1]}`;
-  return `${parts.slice(0, -1).join(", ")}, and ${parts.at(-1)}`;
-}
-function townName(town) {
-  return town.page
-    ? `<a href="/service-area/${town.slug}/">${esc(town.name)}</a>`
-    : esc(town.name);
-}
-function townListHtml() {
+function townJumpHtml() {
   return `<ul class="town-list">${["Uintah", "Duchesne"]
     .map((county) => {
-      const names = joinList(
-        towns.filter((t) => t.county === county).map(townName),
-      );
-      return `<li><strong>${county} County, Utah.</strong> ${names}.</li>`;
+      const links = towns
+        .filter((town) => town.county === county)
+        .map(
+          (town) =>
+            `<a href="#${esc(town.slug)}">${esc(town.name)}</a>`,
+        )
+        .join("");
+      return `<li><strong>${county} County, Utah.</strong><span class="town-links">${links}</span></li>`;
     })
     .join("")}</ul>`;
+}
+function townSection(town) {
+  if (!town.place || !town.lead)
+    throw new Error(`town ${town.slug} needs place and lead`);
+  const blurb = town.blurb ? `<p>${esc(town.blurb)}</p>` : "";
+  return `<article class="service-row" id="${esc(town.slug)}"><div><h3>${esc(town.name)}</h3><p>${esc(town.county)} County</p></div><div><p>${esc(town.place)}</p><p>${esc(town.lead)}</p>${blurb}</div></article>`;
 }
 function profileLinksHtml(className) {
   const links = profiles
@@ -214,27 +188,6 @@ function jsonLdScripts(path) {
     )
     .join("");
 }
-function townPage(town) {
-  if (!town.lead || !town.blurb) throw new Error(`town ${town.slug} needs lead and blurb`);
-  const others = pageTowns.filter((t) => t.slug !== town.slug);
-  const serviceItems = services
-    .map(
-      (s) =>
-        `<li><a href="/services/#${s[0]}">${esc(s[1])}</a>. ${esc(s[2])}</li>`,
-    )
-    .join("");
-  return [
-    `/service-area/${town.slug}/`,
-    `Drain Cleaning in ${town.name}, Utah`,
-    `Drain cleaning, hydro-jetting, and sewer camera inspections in ${town.name}, Utah. High Country Jetting serves ${town.county} County and the rest of the Uintah Basin.`,
-    intro(
-      `${esc(town.name)}, Utah`,
-      `Drain cleaning<br>in <em>${esc(town.name)}.</em>`,
-      town.lead,
-    ) +
-      `<section class="wrap section town-services"><div class="section-heading"><div><p class="eyebrow">Services</p><h2>How we can help.</h2></div><p>${esc(town.blurb)}</p></div><ul class="service-links">${serviceItems}</ul><p class="town-also">Also serving ${joinList(others.map(townName))}, and the rest of the <a href="/service-area/">Uintah Basin</a>.</p></section>${townBand(town)}`,
-  ];
-}
 function serviceAreaPage() {
   return [
     "/service-area/",
@@ -246,7 +199,7 @@ function serviceAreaPage() {
       "Drain cleaning, hydro-jetting, and sewer inspections from Fruitland to Jensen, across Uintah and Duchesne counties.",
       "Vernal · Roosevelt · Duchesne",
     ) +
-      `<section class="wrap section"><div class="section-heading"><div><p class="eyebrow">Where we work</p><h2>Towns we serve.</h2></div><p>Vernal, Roosevelt, and Duchesne have their own pages. The other towns we cover are on the list too.</p></div>${townListHtml()}<p class="town-also"><a class="text-link" href="/contact/">Contact us ↗</a></p></section>${faqHtml()}${band({
+      `<section class="wrap section service-list" aria-labelledby="towns-title"><div class="section-heading"><div><p class="eyebrow">Where we work</p><h2 id="towns-title">Towns we serve.</h2></div><p>Each town is below. If yours isn’t listed, call and we’ll see what we can do.</p></div>${townJumpHtml()}<div class="town-sections">${towns.map(townSection).join("")}</div><p class="town-also"><a class="text-link" href="/contact/">Contact us ↗</a></p></section>${faqHtml()}${band({
         eyebrow: "Fruitland to Jensen",
         title: "Start with your town.",
         text: "If you’re in the Basin, we can head your way.<br>Outside it, call anyway. We can often make arrangements.",
@@ -315,7 +268,6 @@ const pages = [
       }),
   ],
   serviceAreaPage(),
-  ...pageTowns.map(townPage),
   [
     "/recent-work/",
     "Recent Work in Vernal, Roosevelt & Duchesne",

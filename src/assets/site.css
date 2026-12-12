@@ -443,26 +443,26 @@ h1 .places {
 }
 
 .town-list a,
-.service-links a,
 .town-also a {
     color: var(--ink);
     font-weight: 700;
     text-underline-offset: 3px
 }
 
-.service-links {
-    margin: 0;
-    padding: 0;
-    list-style: none;
-    border-top: 1px solid var(--line);
-    max-width: 720px
+.town-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 16px;
+    margin-top: 6px
 }
 
-.service-links li {
-    padding-block: 16px;
-    border-bottom: 1px solid var(--line);
-    line-height: 1.6;
-    color: var(--muted)
+.town-sections {
+    margin-top: 28px;
+    border-top: 1px solid var(--line)
+}
+
+.town-sections .service-row h3::before {
+    content: none
 }
 
 .town-also {
@@ -942,7 +942,6 @@ footer {
     .profile-links a,
     .email,
     .town-list a,
-    .service-links a,
     .town-also a,
     .contact-grid p a {
         display: inline-block;
@@ -955,10 +954,6 @@ footer {
     .email {
         display: flex;
         align-items: center
-    }
-
-    .service-links li {
-        padding-block: 6px
     }
 }
 

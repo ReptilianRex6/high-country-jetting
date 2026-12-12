@@ -6,6 +6,23 @@
       "**/.*",
       "**/node_modules/**"
     ],
+    "redirects": [
+      {
+        "source": "/service-area/vernal{,/,.html,/index.html}",
+        "destination": "/service-area/",
+        "type": 301
+      },
+      {
+        "source": "/service-area/roosevelt{,/,.html,/index.html}",
+        "destination": "/service-area/",
+        "type": 301
+      },
+      {
+        "source": "/service-area/duchesne{,/,.html,/index.html}",
+        "destination": "/service-area/",
+        "type": 301
+      }
+    ],
     "headers": [
       {
         "source": "**",
