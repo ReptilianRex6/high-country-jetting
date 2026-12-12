@@ -63,103 +63,22 @@ export const work = [
 
 // Confirmed communities in Uintah and Duchesne counties.
 // The service area runs from Fruitland to Jensen.
-// Every town is a section on /service-area/#<slug>.
+// lat/lon are published town coordinates, used only to place the schematic map.
+// Each town is a list item at /service-area/#<slug>.
 // Vernal, Roosevelt, and Duchesne used to be separate pages; firebase.json
-// 301s those URLs to /service-area/. Their lead and blurb are that old copy.
-// place is local geography for the owner to confirm.
+// 301s those URLs to /service-area/.
 export const towns = [
-  {
-    slug: "vernal",
-    name: "Vernal",
-    county: "Uintah",
-    place:
-      "The county seat, in Ashley Valley, where US-40 meets US-191.",
-    lead: "In Vernal, we hydro-jet lines, clear drains, and run sewer camera inspections for homes and businesses.",
-    blurb:
-      "A sink that won’t drain, a backup in the main line, or a pipe you want on camera before a repair. Tell us what it’s doing.",
-  },
-  {
-    slug: "naples",
-    name: "Naples",
-    county: "Uintah",
-    place:
-      "Immediately east of Vernal on US-40, where SR-45 turns off toward Bonanza.",
-    lead: "A drain that won’t clear, or a line you want jetted or on camera before a repair. Tell us the address and what it’s doing.",
-  },
-  {
-    slug: "ballard",
-    name: "Ballard",
-    county: "Uintah",
-    place:
-      "A rural town on US-40, with Roosevelt to the west and the Uintah and Ouray Reservation to the east.",
-    lead: "A drain that needs snaking, a line to jet, or a camera look at the pipe. Call with the address.",
-  },
-  {
-    slug: "fort-duchesne",
-    name: "Fort Duchesne",
-    county: "Uintah",
-    place:
-      "On US-40 between Ballard and Vernal. Headquarters of the Ute Indian Tribe, in the Uintah and Ouray Reservation.",
-    lead: "Call or text the address and what’s happening. We’ll talk through a cleaning, a jetting, or a camera inspection.",
-  },
-  {
-    slug: "jensen",
-    name: "Jensen",
-    county: "Uintah",
-    place:
-      "On US-40 and the Green River, southeast of Vernal, at the Utah entrance to Dinosaur National Monument. The east end of the area we cover.",
-    lead: "If a drain has stopped or you need the sewer line found before any digging, call with the address.",
-  },
-  {
-    slug: "roosevelt",
-    name: "Roosevelt",
-    county: "Duchesne",
-    place: "On US-40 west of Ballard, where SR-121 heads north toward Neola.",
-    lead: "In Roosevelt, we clear slow drains, jet sewer lines, and run a camera when you need to see the pipe.",
-    blurb:
-      "Grease, roots, or a clog that came back after a snake. We’ll look at the line and pick a cleaning method that fits.",
-  },
-  {
-    slug: "duchesne",
-    name: "Duchesne",
-    county: "Duchesne",
-    place:
-      "The county seat, where US-191 joins US-40 and Center Street (SR-87) turns north toward Altamont.",
-    lead: "Duchesne homeowners and businesses can get a clog cleared, a line jetted, or a camera look before any repair.",
-    blurb:
-      "Older pipes, a slow drain, or a sewer you want located before anyone digs. Share the address and what’s going on.",
-  },
-  {
-    slug: "myton",
-    name: "Myton",
-    county: "Duchesne",
-    place: "On US-40 between Duchesne and Roosevelt, along the Duchesne River.",
-    lead: "Tell us whether it’s a clog to clear, a line to jet, or a pipe to put on camera.",
-  },
-  {
-    slug: "altamont",
-    name: "Altamont",
-    county: "Duchesne",
-    place:
-      "North of Duchesne on SR-87, in farm country closer to the Uinta Mountains.",
-    lead: "If a drain quits or a sewer line needs cleaning, call with the address. Ask for a camera if you want to see the pipe first.",
-  },
-  {
-    slug: "tabiona",
-    name: "Tabiona",
-    county: "Duchesne",
-    place:
-      "In the Duchesne River valley on SR-35, northwest of Duchesne, toward the Uinta Mountains.",
-    lead: "It’s off the main highway. The call is still the address, what’s backing up, and whether the line needs cleaning or locating.",
-  },
-  {
-    slug: "fruitland",
-    name: "Fruitland",
-    county: "Duchesne",
-    place:
-      "On US-40 west of Starvation Reservoir and Duchesne, at the west end of the area we cover.",
-    lead: "From a slow household drain to a line you want jetted or found before any digging, start with the address and what you’re seeing.",
-  },
+  { slug: "vernal", name: "Vernal", county: "Uintah", lat: 40.45083, lon: -109.52278 },
+  { slug: "naples", name: "Naples", county: "Uintah", lat: 40.42917, lon: -109.49694 },
+  { slug: "ballard", name: "Ballard", county: "Uintah", lat: 40.295, lon: -109.95833 },
+  { slug: "fort-duchesne", name: "Fort Duchesne", county: "Uintah", lat: 40.29333, lon: -109.86333 },
+  { slug: "jensen", name: "Jensen", county: "Uintah", lat: 40.36722, lon: -109.35722 },
+  { slug: "roosevelt", name: "Roosevelt", county: "Duchesne", lat: 40.29083, lon: -109.99694 },
+  { slug: "duchesne", name: "Duchesne", county: "Duchesne", lat: 40.16329, lon: -110.40293 },
+  { slug: "myton", name: "Myton", county: "Duchesne", lat: 40.19639, lon: -110.06417 },
+  { slug: "altamont", name: "Altamont", county: "Duchesne", lat: 40.35889, lon: -110.28806 },
+  { slug: "tabiona", name: "Tabiona", county: "Duchesne", lat: 40.35417, lon: -110.70944 },
+  { slug: "fruitland", name: "Fruitland", county: "Duchesne", lat: 40.21278, lon: -110.83972 },
 ];
 
 export const faqs = [

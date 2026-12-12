@@ -181,15 +181,15 @@ const area = seen.find((page) =>
   page.path.endsWith(`${sep}service-area${sep}index.html`),
 );
 if (!area) throw Error("missing service area page");
+if (!area.html.includes('role="img"') || !area.html.includes('id="map-title"'))
+  throw Error("service area map is missing an accessible name");
+if (area.html.includes("Ashley Valley") || area.html.includes("have their own pages"))
+  throw Error("service area still has per-town description copy");
 for (const town of towns) {
-  if (!area.html.includes(`id="${town.slug}"`))
-    throw Error(`service area missing #${town.slug}`);
-  if (!area.html.includes(`<h3>${town.name}</h3>`))
-    throw Error(`service area missing heading for ${town.name}`);
-  if (!area.html.includes(town.place) || !area.html.includes(town.lead))
-    throw Error(`service area missing copy for ${town.name}`);
-  if (town.blurb && !area.html.includes(town.blurb))
-    throw Error(`service area missing blurb for ${town.name}`);
+  if (!area.html.includes(`<li id="${town.slug}">${town.name}</li>`))
+    throw Error(`service area missing list anchor for ${town.name}`);
+  if (!area.html.includes(`>${town.name}</text>`))
+    throw Error(`service area map is missing ${town.name}`);
 }
 for (const { path, html } of seen)
   for (const slug of retiredTowns)
